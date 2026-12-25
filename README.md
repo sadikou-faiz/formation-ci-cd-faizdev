@@ -8,11 +8,13 @@ push / PR ─→ GitHub Actions (CI)
               ├─ tests React
               └─ tests Django (dans Docker)
                     │
-                    ▼ si tout est vert (et seulement sur main)
-              CD ─┬─→ Netlify : build → React en ligne
-                  │                        ↓ appelle l'API
-                  └─→ Render  : Docker → Django en ligne
+                    ▼ si les DEUX sont verts (et seulement sur main)
+              CD ─┬─→ deploy-front → Netlify : React en ligne
+                  │                              ↓ appelle l'API
+                  └─→ deploy-back  → Render  : Django en ligne
 ```
+
+Tout passe par GitHub Actions : un seul test rouge, et ni le front ni le back ne sont déployés.
 
 ## Structure
 
@@ -61,8 +63,9 @@ docker run --rm -p 8000:8000 backend
 1. Render → **New → Blueprint** → choisir ce dépôt. Render lit `render.yaml`.
 2. Remplir `CORS_ALLOWED_ORIGINS` plus tard, une fois l'adresse Netlify connue.
 3. Noter l'adresse de l'API, ex. `https://formation-ci-cd-api.onrender.com`.
+4. Service → *Settings → Deploy Hook* : copier l'adresse, et la mettre dans GitHub en secret `RENDER_DEPLOY_HOOK_URL`.
 
-Render ne regarde que le dossier `backend/` et ne déploie que si les tests GitHub sont verts (`autoDeployTrigger: checksPass`).
+L'auto-deploy de Render est coupé (`autoDeployTrigger: "off"`) : c'est le job `deploy-back` de GitHub Actions qui appelle le Deploy Hook, une fois les tests verts.
 
 > Offre gratuite : le service s'endort après 15 min sans visite, le premier appel peut prendre ~50 s.
 

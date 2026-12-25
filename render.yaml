@@ -4,8 +4,9 @@ services:
     runtime: docker
     rootDir: backend
     plan: free
-    # Render ne déploie que si les tests GitHub Actions sont verts.
-    autoDeployTrigger: checksPass
+    # Render ne déploie pas tout seul : c'est GitHub Actions qui le déclenche
+    # (job deploy-back), une fois les tests front ET back verts.
+    autoDeployTrigger: "off"
     envVars:
       - key: DJANGO_SECRET_KEY
         generateValue: true
