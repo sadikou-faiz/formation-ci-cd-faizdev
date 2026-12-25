@@ -1,0 +1,58 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  # ---------- CI : les tests ----------
+  tests-front:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  tests-back:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Même image Docker que celle déployée sur Render.
+      - run: docker build -t backend ./backend
+      - run: docker run --rm backend python manage.py test
+
+  # ---------- CD : le déploiement du front ----------
+  # Seulement sur main, et seulement si les DEUX tests sont verts.
+  # Le back, lui, est déployé par Render, qui attend aussi que ces tests passent.
+  deploy-front:
+    needs: [tests-front, tests-back]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+      - run: npx --yes netlify-cli deploy --prod --dir=dist --no-build
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
