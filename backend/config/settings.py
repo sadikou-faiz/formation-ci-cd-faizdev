@@ -14,7 +14,7 @@ if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
 
 INSTALLED_APPS = [
     "corsheaders",
-    "citations",
+    "meteo",
 ]
 
 MIDDLEWARE = [
@@ -25,7 +25,7 @@ MIDDLEWARE = [
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
 
-# Pas de base de données : les citations sont dans le code.
+# Pas de base de données : la météo vient de l'API Open-Meteo.
 DATABASES = {}
 
 # CORS : qui a le droit d'appeler l'API depuis un navigateur.
@@ -35,5 +35,8 @@ CORS_ALLOWED_ORIGINS = [
     for origine in os.environ.get("CORS_ALLOWED_ORIGINS", "http://localhost:5173").split(",")
     if origine.strip()
 ]
+# En développement, on accepte le front local quel que soit son port.
+if DEBUG:
+    CORS_ALLOWED_ORIGIN_REGEXES = [r"^http://localhost:\d+$"]
 
 USE_TZ = True

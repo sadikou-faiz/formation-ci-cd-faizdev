@@ -1,7 +1,13 @@
-# Formation CI/CD : Citation du jour
+# Formation CI/CD : Météo
 
-Une appli minimaliste pour apprendre le CI/CD :
-un front **React** (Netlify) qui appelle une API **Django** (Render), dans un seul dépôt.
+Une appli météo (aujourd'hui + 7 jours) pour apprendre le CI/CD :
+un front **React** (Netlify) qui appelle une API **Django** (Render), qui appelle elle-même
+l'API publique [Open-Meteo](https://open-meteo.com) (gratuite, sans clé). Le tout dans un seul dépôt.
+
+```
+Navigateur ──GET /api/meteo/?ville=Lyon──→ Django ──→ Open-Meteo (coordonnées puis prévisions)
+           ←──── JSON simple, en français ────┘
+```
 
 ```
 push / PR ─→ GitHub Actions (CI)
@@ -80,5 +86,5 @@ L'auto-deploy de Render est coupé (`autoDeployTrigger: "off"`) : c'est le job `
 
 ## La démo qui fait comprendre la CI
 
-Casser un test exprès (ex. dans `backend/citations/tests.py`), pousser :
+Casser un test exprès (ex. dans `backend/meteo/tests.py`), pousser :
 le job devient rouge, **rien n'est déployé**, ni sur Netlify ni sur Render.

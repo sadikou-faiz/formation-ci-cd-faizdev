@@ -1,7 +1,7 @@
 from django.urls import path
 
-from citations.views import citation_aleatoire
+from meteo.views import meteo
 
 urlpatterns = [
-    path("api/citation/", citation_aleatoire),
+    path("api/meteo/", meteo),
 ]
